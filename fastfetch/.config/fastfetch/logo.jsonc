@@ -1,0 +1,12 @@
+{
+  "logo": {
+    "type": "kitty",
+    "source": "~/.config/fastfetch/faces/*.png", 
+    "width": 30,
+    "padding": {
+        "top": 1,
+        "right": 2
+    }
+  },
+  "modules": []
+}

@@ -1,7 +1,9 @@
 # show fastfetch once on kitty
 if [[ -n "$KITTY_WINDOW_ID" ]]; then
     if [[ $(pgrep -u "$USER" -x kitty | wc -l) -eq 1 ]]; then
-        fastfetch
+        fastfetch -c $HOME/.config/fastfetch/config.jsonc
+    else 
+        fastfetch -c $HOME/.config/fastfetch/logo.jsonc
     fi
 fi
 
@@ -29,7 +31,7 @@ for f in $ZDOTDIR/plugins/*.zsh; do source $f; done
 eval "$(dircolors -b)"
 
 # tools
-eval "$(zoxide init zsh)"
+# eval "$(zoxide init zsh)"
 eval "$(starship init zsh)"
 eval "$(atuin init zsh)"
 
