@@ -20,6 +20,11 @@ hl.config({
         layout = "dwindle",
     },
 
+    dwindle = {
+        preserve_split = true,
+        force_split = 2,
+    },
+
     decoration = {
         rounding       = 5,
         rounding_power = 2,

@@ -23,7 +23,7 @@ M.change_wallpaper = scripts .. "change_wallpaper.sh"
 M.show_keys = scripts .. "show_keys.sh"
 
 -- Others
-local wallpaper_path = "$HOME/dotfiles/assets/wallpaper/"
-M.init_wallpaper = wallpaper_path .. "Alchemist-4k.png"
+local wallpaper_path = "$HOME/wallpapler"
+M.init_wallpaper = wallpaper_path .. "image1.png"
 
 return M

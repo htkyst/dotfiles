@@ -47,5 +47,5 @@ hl.window_rule({
     name = "firefox-opacity",
     match = { class = "^firefox$" },
 
-    opacity = "0.70 override 0.70 override",
+    opacity = "0.80 override 0.80 override",
 })

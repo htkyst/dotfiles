@@ -3,7 +3,7 @@ local app = require("modules.programs")
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(app.menu))
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd(app.menu))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(app.terminal))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(app.fileManager))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(app.browser))
@@ -18,15 +18,15 @@ hl.bind(mainMod .. " + V", function()
 
     local screenWidth = monitor.width
     local screenHeight = monitor.height
-    local windowWidth = math.floor(screenWidth * 0.5)
-    local windowHeight = math.floor(screenHeight * 0.6)
+    local windowWidth = math.floor(screenWidth * 0.4)
+    local windowHeight = math.floor(screenHeight * 0.4)
 
     hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
     hl.dispatch(hl.dsp.window.resize({ x = windowWidth, y = windowHeight, relative = false }))
 end)
 
-hl.bind(mainMod .. " + G", hl.dsp.window.pseudo())
--- hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
+hl.bind(mainMod .. " + F", hl.dsp.window.pseudo())
+hl.bind(mainMod .. " + P", hl.dsp.layout("togglesplit"))    -- dwindle only
 -- hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
