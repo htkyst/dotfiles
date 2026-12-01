@@ -2,11 +2,12 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import ".."
 
 Rectangle {
     id: iconArea
+    signal noticeToggleRequested()
+
     color: "transparent"
 
     Column {
@@ -16,10 +17,18 @@ Rectangle {
 
         Image {
             width: iconArea.width
+            height: width
 
             source: Qt.resolvedUrl("../assets/page-notification.png")
             fillMode: Image.PreserveAspectFit
             asynchronous: true
+
+            Text {
+                anchors.centerIn: parent
+                visible: parent.status !== Image.Ready
+                text: qsTr("通知")
+                color: "white"
+            }
 
             MouseArea {
                 anchors.fill: parent
@@ -27,7 +36,7 @@ Rectangle {
                 cursorShape: Qt.PointingHandCursor
 
                 onClicked: {
-                    noticeProcess.running = true
+                    iconArea.noticeToggleRequested()
                 }
             }
         }
@@ -133,19 +142,6 @@ Rectangle {
                 }
             }
         }
-    }
-
-    Process {
-        id: noticeProcess
-
-        command: [
-            "qs",
-            "-c", "notice",
-            "ipc", "call",
-            "notice", "toggle"
-        ]
-
-        running: false
     }
 
     HoverHandler {

@@ -6,6 +6,8 @@ import ".."
 PanelWindow {
     id: root
 
+    signal noticeToggleRequested()
+
     anchors {
         top: true
         bottom: true
@@ -13,11 +15,12 @@ PanelWindow {
     }
 
     margins {
-        top: 50
+        top: 30
+        bottom: 10
     }
 
     implicitWidth: 60
-    color: "transparent"
+    color: "#40FF0000"
 
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
@@ -40,6 +43,7 @@ PanelWindow {
         }
 
         SidebarItems {
+            onNoticeToggleRequested: root.noticeToggleRequested()
             anchors.fill: parent
         }
     }

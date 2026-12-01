@@ -186,7 +186,11 @@ for page in range(1, 9):
 # Closing the picker without choosing preserves the current page.
 QTest.mouseClick(view, Qt.LeftButton, Qt.NoModifier, bookmark_center())
 QTest.qWait(100)
+quit_requests = []
+picker.quitRequested.connect(lambda: quit_requests.append(True))
 QTest.keyClick(picker_view, Qt.Key_Escape)
+assert quit_requests == [True]
+dismiss_picker()
 assert not picker_view.isVisible()
 assert book.property("currentPage") == 8
 
@@ -204,16 +208,29 @@ QTest.qWait(600)
 assert book.property("currentPage") == 3
 capture("page_selected")
 
-# The bookmark rail stays outside the entire book image at different sizes.
+# The bookmark stays visible above the upper-right edge at different sizes.
 for width, height in ((1280, 800), (640, 800), (1920, 1080)):
     view.resize(width, height)
     QTest.qWait(50)
-    assert bookmark.x() >= book.property("bookX") + 1536 * book.property("bookScale") + 23
+    scale = book.property("bookScale")
+    book_width = 1536 * scale
+    assert book_width <= width
+    if width == 640:
+        assert book_width == width
+    assert abs(2 * book.property("bookX") + book_width - width) < 0.01
+    assert bookmark.x() > width / 2
+    assert bookmark.y() >= 0
+    book_y = book.property("bookY")
+    book_area_height = book.property("bookAreaHeight")
+    assert abs(bookmark.y() + bookmark.height() - book_y - book.property("bookmarkEdgeY") * scale) < 0.01
+    assert book_y + 1024 * scale <= book_area_height + 0.01
+    if book_width < width:
+        assert abs(book_y + 1024 * scale - book_area_height) < 0.01
     assert bookmark.x() + bookmark.width() <= book.width()
 picker_view.close()
 
 errors = [m for m in messages if any(s in m.lower() for s in (
     "error", "failed", "cannot", "not found", "unable", "referenceerror"))]
 assert not errors, errors
-print("PASS: GPU frames, page limits 1-8, all 8 picker selections, picker dismiss, interrupted turn, non-overlapping bookmark rail; no Qt errors")
+print("PASS: GPU frames, page limits 1-8, all 8 picker selections, picker dismiss, interrupted turn, upper-right bookmark layout; no Qt errors")
 view.close()

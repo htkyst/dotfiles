@@ -9,6 +9,7 @@ Rectangle {
     property int currentPage: 1
     signal pageSelected(int page)
     signal closeRequested()
+    signal quitRequested()
     focus: true
     Component.onCompleted: forceActiveFocus()
     onVisibleChanged: if (visible) forceActiveFocus()
@@ -18,7 +19,7 @@ Rectangle {
             if (root.Window.window.visible) Qt.callLater(root.forceActiveFocus);
         }
     }
-    Keys.onEscapePressed: root.closeRequested()
+    Keys.onEscapePressed: root.quitRequested()
 
     MouseArea {
         anchors.fill: parent

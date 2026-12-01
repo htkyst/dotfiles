@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Services.Notifications
 
 Scope {
     id: root
@@ -34,24 +33,6 @@ Scope {
 
     ListModel {
         id: notifications
-    }
-
-    NotificationServer {
-        id: notificationServer
-
-        keepOnReload: false
-        bodySupported: true
-        bodyMarkupSupported: false
-        actionsSupported: false
-        imageSupported: false
-
-        onNotification: notification => {
-            root.addNotification(
-                notification.appName,
-                notification.summary,
-                notification.body
-            );
-        }
     }
 
     PanelWindow {

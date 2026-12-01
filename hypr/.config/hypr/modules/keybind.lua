@@ -10,8 +10,9 @@ hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(app.browser))
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(app.logout))
 hl.bind(mainMod .. " + TAB", hl.dsp.exec_cmd(app.menu_window))
 
-hl.bind(mainMod .. " + O", hl.dsp.exec_cmd(app.show_keys))
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(app.qs_wallpaper .. " ipc call wallpaper toggle"))
+-- hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(app.qs_wallpaper .. " ipc call wallpaper toggle"))
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(app.qs_book))
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(app.qs_wallpaper_toggle))
 
 hl.bind(mainMod .. " + V", function()
     local monitor = hl.get_active_monitor()
@@ -26,7 +27,7 @@ hl.bind(mainMod .. " + V", function()
 end)
 
 hl.bind(mainMod .. " + F", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + P", hl.dsp.layout("togglesplit"))    -- dwindle only
+hl.bind(mainMod .. " + D", hl.dsp.layout("togglesplit"))    -- dwindle only
 -- hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())

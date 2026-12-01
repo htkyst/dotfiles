@@ -1,34 +1,26 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
-import Quickshell.Io
-import Quickshell.Services.Notifications
+import Quickshell.Wayland
 
 Scope {
     id: root
 
     property bool popupVisible: false
-    property var notices: []
+    property ShellScreen targetScreen: null
 
     function addNotice(title, message) {
-        notices = [...notices, {
+        notices.insert(0, {
             title: title,
             message: message
-        }]
+        })
     }
 
-    // Notification Server
-    NotificationServer {
-        id: notificationServer
-
-        onNotification: notification => {
-            notification.tracked = true
-            root.addNotice(
-                notification.summary,
-                notification.body
-            )           
-        }
+    ListModel {
+        id: notices
     }
 
     // Widget
@@ -36,6 +28,7 @@ Scope {
         id: notificationWindow
 
         visible: root.popupVisible
+        screen: root.targetScreen ?? Quickshell.screens[0] ?? null
 
         anchors {
             top: true
@@ -44,29 +37,89 @@ Scope {
         }
 
         margins {
-            top: 25
-            right: 3 
-            bottom: 0
+            top: 34
+            right: 8
+            bottom: 8
         }
 
         color: "transparent"
 
         implicitWidth: 350
-        implicitHeight: screen.height
-
         exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.namespace: "quickshell-notice-viewer"
 
         // Notification area
         Rectangle {
             anchors.fill: parent
 
-            color: "transparent"
+            radius: 16
+            color: "#ee252128"
+            border.color: "#49404a"
+
+            RowLayout {
+                id: header
+
+                anchors {
+                    top: parent.top
+                    left: parent.left
+                    right: parent.right
+                    margins: 12
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("通知履歴")
+                    color: "#fff0f5"
+                    font.pixelSize: 15
+                    font.weight: Font.DemiBold
+                }
+
+                Rectangle {
+                    implicitWidth: 28
+                    implicitHeight: 28
+                    radius: height / 2
+                    color: closeArea.containsMouse ? "#514350" : "#393039"
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("通知履歴を閉じる")
+                    Accessible.onPressAction: root.popupVisible = false
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "×"
+                        color: "#fff0f5"
+                        font.pixelSize: 18
+                    }
+
+                    MouseArea {
+                        id: closeArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.popupVisible = false
+                    }
+                }
+            }
+
+            Text {
+                anchors.centerIn: parent
+                visible: notices.count === 0
+                text: qsTr("通知はありません")
+                color: "#e0d3dc"
+                font.pixelSize: 13
+            }
 
             // Scroll window
             Flickable {
                 id: flickable
 
-                anchors.fill: parent
+                anchors {
+                    top: header.bottom
+                    left: parent.left
+                    right: parent.right
+                    bottom: parent.bottom
+                    margins: 12
+                }
 
                 clip: true
 
@@ -84,20 +137,19 @@ Scope {
                     spacing: 15
 
                     Repeater {
-                        model: root.notices
+                        model: notices
 
                         // Notification item
                         Rectangle {
                             id: noticeItem
 
-                            property bool expanded: false
+                            required property string title
+                            required property string message
 
-                            readonly property real collapsedHeight: contentColumn.implicitHeight + 20
-                            readonly property real expandedHeight: contentColumnFull.implicitHeight + 20
-
-                            property real animatedHeight: collapsedHeight
-
-                            property bool showFullText: false
+                            property real expansionProgress: 0
+                            readonly property bool showFullText: expansionProgress === 1
+                            readonly property real collapsedHeight: preview.implicitHeight + 20
+                            readonly property real expandedHeight: fullText.implicitHeight + 20
 
                             property color randomColor: Qt.rgba(
                                 Math.random(),
@@ -110,22 +162,13 @@ Scope {
 
                             property color textColor: brightness > 0.5 ? "#000000" : "#ffffff"
 
-                            Layout.fillWidth: true
-                            implicitHeight: 64
-
                             width: noticeColumn.width
-                            height: animatedHeight
+                            height: collapsedHeight + (expandedHeight - collapsedHeight) * expansionProgress
+                            clip: true
 
                             radius: 20
 
                             color: randomColor
-
-                            Behavior on height {
-                                NumberAnimation {
-                                    duration: 250
-                                    easing.type: Easing.InOutCubic
-                                }
-                            }
 
                             RowLayout {
                                 anchors.fill: parent
@@ -156,7 +199,10 @@ Scope {
                                         Image {
                                             id: noticeIcon
 
-                                            source: Qt.resolvedUrl("../assets/char-face-smile-up.png") 
+                                            anchors.fill: parent
+                                            source: Quickshell.env("HOME") + "/faces/char-face-cool-up.png"
+                                            sourceSize.width: 128
+                                            sourceSize.height: 128
                                             fillMode: Image.PreserveAspectCrop
                                             asynchronous: true
 
@@ -186,139 +232,81 @@ Scope {
                                     }
                                 }
 
-                                // Message (preview)
-                                ColumnLayout {
-                                    id: contentColumn
-
+                                Item {
                                     Layout.fillWidth: true
                                     Layout.fillHeight: true
 
-                                    spacing: 6
+                                    // Both columns keep the same wrapping width while hidden.
+                                    Column {
+                                        id: preview
 
-                                    visible: !noticeItem.showFullText
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: parent.width
+                                        spacing: 6
+                                        opacity: noticeItem.showFullText ? 0 : 1
 
-                                    Text {
-                                        text: modelData.title
+                                        NoticeText {
+                                            text: noticeItem.title
+                                            font.pixelSize: 11
+                                            font.bold: true
+                                            maximumLineCount: 1
+                                            elide: Text.ElideRight
+                                        }
 
-                                        color: noticeItem.textColor
-                                        font.family: "Noto Serif"
-                                        font.pixelSize: 11
-                                        font.bold: true
-
-                                        Layout.fillWidth: true
-                                        wrapMode: Text.Wrap
-
-                                        maximumLineCount: 1
-                                        elide: Text.ElideRight
+                                        NoticeText {
+                                            text: noticeItem.message
+                                            maximumLineCount: 2
+                                            elide: Text.ElideRight
+                                        }
                                     }
 
-                                    Text {
-                                        text: modelData.message
+                                    Column {
+                                        id: fullText
 
-                                        color: noticeItem.textColor
-                                        font.family: "Noto Serif"
-                                        font.pixelSize: 9
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: parent.width
+                                        spacing: 6
+                                        opacity: noticeItem.showFullText ? 1 : 0
 
-                                        Layout.fillWidth: true
-                                        wrapMode: Text.Wrap
-                                        textFormat: Text.PlainText
+                                        NoticeText {
+                                            text: noticeItem.title
+                                            font.pixelSize: 11
+                                            font.bold: true
+                                        }
 
-                                        maximumLineCount: 2
-                                        elide: Text.ElideRight
-                                    }
-                                }
-
-                                // Message (full)
-                                ColumnLayout {
-                                    id: contentColumnFull
-
-                                    Layout.fillWidth: true
-                                    Layout.fillHeight: true
-
-                                    spacing: 6
-
-                                    visible: noticeItem.showFullText
-
-                                    Text {
-                                        text: modelData.title
-
-                                        color: noticeItem.textColor
-                                        font.family: "Noto Serif"
-                                        font.pixelSize: 11
-                                        font.bold: true
-
-                                        Layout.fillWidth: true
-                                        wrapMode: Text.Wrap
-                                    }
-
-                                    Text {
-                                        text: modelData.message
-
-                                        color: noticeItem.textColor
-                                        font.family: "Noto Serif"
-                                        font.pixelSize: 9
-
-                                        Layout.fillWidth: true
-                                        wrapMode: Text.Wrap
-                                        textFormat: Text.PlainText
-                                    }
-                                }
-
-                            } // RowLayout
-
-                            SequentialAnimation {
-                                id: expandAnimation
-
-                                NumberAnimation {
-                                    target: noticeItem
-                                    property: "animatedHeight"
-                                    to: noticeItem.expandedHeight
-                                    duration: 200
-                                    easing.type: Easing.OutCubic
-                                }
-
-                                ScriptAction {
-                                    script: {
-                                        noticeItem.showFullText = true
-                                        noticeItem.expanded = true
+                                        NoticeText {
+                                            text: noticeItem.message
+                                        }
                                     }
                                 }
                             }
 
-                            SequentialAnimation {
-                                id: collapseAnimation
+                            component NoticeText: Text {
+                                width: parent.width
+                                color: noticeItem.textColor
+                                font.family: "Noto Serif"
+                                font.pixelSize: 9
+                                wrapMode: Text.Wrap
+                                textFormat: Text.PlainText
+                            }
 
-                                ScriptAction {
-                                    script: {
-                                        noticeItem.showFullText = false
-                                    }
-                                }
+                            NumberAnimation {
+                                id: resizeAnimation
 
-                                NumberAnimation {
-                                    target: noticeItem
-                                    property: "animatedHeight"
-                                    to: noticeItem.collapsedHeight
-                                    duration: 200
-                                    easing.type: Easing.OutCubic
-                                }
+                                target: noticeItem
+                                property: "expansionProgress"
 
-                                ScriptAction {
-                                    script: {
-                                        noticeItem.expanded = false
-                                    }
-                                }
+                                duration: 200
+                                easing.type: Easing.InOutCubic
                             }
 
                             TapHandler {
                                 onTapped: {
-                                    if (expandAnimation.running || collapseAnimation.running) {
-                                        return
-                                    }
+                                    if (resizeAnimation.running)
+                                        return;
 
-                                    if (noticeItem.expanded)
-                                        collapseAnimation.start()
-                                    else
-                                        expandAnimation.start()
+                                    resizeAnimation.to = noticeItem.showFullText ? 0 : 1;
+                                    resizeAnimation.start();
                                 }
                             }
 

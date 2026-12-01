@@ -18,3 +18,8 @@ fi
 
 "$compiler" --glsl '100 es,120,150' --hlsl 50 --msl 12 \
     -o shaders/page.frag.qsb shaders/page.frag
+
+for stage in vert frag; do
+    "$compiler" --glsl '100 es,120,150' --hlsl 50 --msl 12 \
+        -o "shaders/cover.$stage.qsb" "shaders/cover.$stage"
+done
