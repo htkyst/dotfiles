@@ -1,0 +1,141 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = true
+command_timeout = 1000
+palette = "custom"
+
+format = """
+[╭─ ](blue)\
+$os\
+$username\
+$hostname\
+$directory\
+$line_break\
+[│ ](blue)\
+$git_branch\
+$git_status\
+$git_state\
+$c\
+$cmake\
+$rust\
+$nodejs\
+$python\
+$docker_context\
+$kubernetes\
+$cmd_duration\
+$line_break\
+[╰─ ](blue)\
+$character"""
+
+# Color palettes
+[palettes.custom]
+blue = "#7aa2f7"
+purple = "#bb9af7"
+green = "#9ece6a"
+red = "#f7768e"
+yellow = "#e0af68"
+orange = "#ff9e64"
+cyan = "#7dcfff"
+white = "#c0caf5"
+gray = "#565f89"
+
+# OS
+[os]
+disabled = false
+style = "bold blue"
+format = "[$symbol]($style)"
+
+[os.symbols]
+Arch = " "
+Ubuntu = " "
+Debian = " "
+Raspbian = " "
+Linux = " "
+Windows = " "
+
+[username]
+show_always = true
+style_user = "bold fg:white bg:#9400d3"
+style_root = "bold red"
+format = "[](fg:#9400d3)[$user]($style)"
+
+[hostname]
+ssh_only = false
+style = "fg:white bg:#9400d3"
+format = "[@$hostname]($style)[](fg:#9400d3)"
+
+[directory]
+style = "bold fg:#191970 bg:#00fa9a"
+format = "[  ](fg:blue)[](fg:#00fa9a)[$path]($style)[$read_only]($read_only_style)[](fg:#00fa9a)"
+truncation_length = 3
+truncation_symbol = "…/"
+truncate_to_repo = false
+read_only = " "
+
+[git_branch]
+symbol = " "
+style = "bold purple"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "yellow"
+format = '([\[$all_status$ahead_behind\]]($style) )'
+conflicted = "=$count "
+ahead = "↑$count "
+behind = "↓$count "
+diverged = "↑$ahead_count ↓$behind_count "
+untracked = "?$count "
+stashed = "≡$count "
+modified = "!$count "
+staged = "+$count "
+renamed = "»$count "
+deleted = "✘$count "
+
+[c]
+symbol = " "
+style = "blue"
+format = "[$symbol($version )]($style)"
+detect_extensions = ["c", "h", "cpp", "hpp", "cc"]
+
+[cmake]
+symbol = " "
+style = "cyan"
+format = "[$symbol($version )]($style)"
+
+[rust]
+symbol = " "
+style = "orange"
+format = "[$symbol($version )]($style)"
+
+[nodejs]
+symbol = " "
+style = "green"
+format = "[$symbol($version )]($style)"
+
+[python]
+symbol = " "
+style = "yellow"
+format = '[$symbol($version )(\($virtualenv\) )]($style)'
+
+[docker_context]
+symbol = " "
+style = "blue"
+format = "[$symbol$context]($style) "
+
+[kubernetes]
+disabled = false
+symbol = "󱃾 "
+style = "cyan"
+format = '[$symbol$context( \($namespace\))]($style) '
+detect_files = ["k8s.yaml", "kubernetes.yaml", "Chart.yaml"]
+detect_folders = ["k8s", "kubernetes"]
+
+[cmd_duration]
+min_time = 1000
+style = "yellow"
+format = "[󱎫 $duration]($style) "
+
+[character]
+success_symbol = "[❯](bold purple)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold green)"
